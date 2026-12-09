@@ -1,0 +1,189 @@
+# Reverse a Stack Using Recursion
+
+## 1. Problem Statement
+
+Given a stack of integers, reverse the stack using recursion.
+
+**Conditions:**
+- Do not use an additional stack or array.
+- Use recursion to reverse the stack.
+- Insert each removed element at the bottom of the stack.
+
+**Example:**
+
+Input (Top to Bottom):
+```text
+30
+20
+10
+```
+
+Output (Top to Bottom):
+```text
+10
+20
+30
+```
+
+## 2. Java Solution
+
+```java
+class Solution {
+    public void reverseStack(Stack<Integer> st) {
+        if (st.isEmpty()) {
+            return;
+        }
+
+        int top = st.pop();
+
+        reverseStack(st);
+
+        insertAtBottom(st, top);
+    }
+
+    private static void insertAtBottom(Stack<Integer> s, int x) {
+        if (s.isEmpty()) {
+            s.push(x);
+            return;
+        }
+
+        int temp = s.pop();
+
+        insertAtBottom(s, x);
+
+        s.push(temp);
+    }
+}
+```
+
+## 3. Approach
+
+The solution uses two recursive functions.
+
+### Function 1: reverseStack()
+
+1. Check whether the stack is empty.
+2. If empty, return.
+3. Remove the top element using `pop()`.
+4. Recursively reverse the remaining stack.
+5. Insert the removed element at the bottom using `insertAtBottom()`.
+
+### Function 2: insertAtBottom()
+
+1. Check whether the stack is empty.
+2. If empty, push the given element.
+3. Otherwise, remove the current top element and store it in `temp`.
+4. Recursively insert the given element at the bottom.
+5. Restore the removed element using `push(temp)`.
+
+## 4. Dry Run
+
+Initial Stack:
+
+```text
+30  <- Top
+20
+10
+```
+
+### Step 1: Removing elements
+
+| Recursive call | Popped element (`top`) |
+|---|---:|
+| Call 1 | 30 |
+| Call 2 | 20 |
+| Call 3 | 10 |
+| Call 4 | Stack empty → return |
+
+### Step 2: Recursion returns
+
+The calls resume in reverse order:
+
+```text
+Call 3 → insertAtBottom(st, 10)
+Call 2 → insertAtBottom(st, 20)
+Call 1 → insertAtBottom(st, 30)
+```
+
+Final Stack:
+
+```text
+10  <- Top
+20
+30
+```
+
+## 5. Important Memory Concept: Java Call Stack vs Heap
+
+While solving this problem, I learned how Java remembers local variables during recursion.
+
+### Java Call Stack
+
+Every method invocation gets its own stack frame.
+
+For example, during `reverseStack()`:
+
+```text
+        JAVA CALL STACK
+
+    ┌─────────────────────┐
+    │ Call 3              │
+    │ top = 10            │
+    ├─────────────────────┤
+    │ Call 2              │
+    │ top = 20            │
+    ├─────────────────────┤
+    │ Call 1              │
+    │ top = 30            │
+    └─────────────────────┘
+```
+
+Even though the variable name is the same (`top`), each recursive call has its own local variable storage.
+
+### Heap Memory
+
+The actual Java `Stack<Integer>` object is stored in the heap.
+
+```text
+          HEAP MEMORY
+
+       ┌─────────────────┐
+       │ Stack object    │
+       ├─────────────────┤
+       │ 30              │
+       │ 20              │
+       │ 10              │
+       └─────────────────┘
+```
+
+The local reference `st` points to this object.
+
+### Key Difference
+
+| Java Call Stack | Heap |
+|---|---|
+| Stores method-call frames | Stores objects |
+| Holds local variables conceptually | Holds the actual Stack object |
+| Each recursive call gets a new frame | The same Stack object is modified |
+
+**Important:** Java manages method-call frames automatically, even when we don't use the `Stack` class in our code.
+
+## 6. What I Learned
+
+- How recursion works with a stack.
+- How to insert an element at the bottom of a stack.
+- How recursive calls return in reverse order.
+- How `top` and `temp` retain their values in separate method frames.
+- Difference between the Java Call Stack and the Java `Stack` data structure.
+- How the Heap and Call Stack work together.
+
+## 7. Complexity Analysis
+
+- **Time Complexity:** O(n²) — inserting each element at the bottom can take up to O(n) operations.
+- **Auxiliary Space Complexity:** O(n) — recursion uses call-stack frames.
+
+## 8. Key Takeaway
+
+The most important concept I understood:
+
+**One function can be called multiple times, and every invocation gets its own local variables in a separate method frame. Java manages these frames automatically through its call-stack mechanism.**
