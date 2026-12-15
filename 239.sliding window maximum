@@ -1,0 +1,183 @@
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        int max=0;
+        int[] ans = new int[nums.length - k + 1];
+        for(int i=0;i<=nums.length-k;i++){
+               max=nums[i];
+            for(int j=i;j<k+i;j++){
+                max=Math.max(nums[j],max);
+            }
+             ans[i]=max;
+            
+        }
+        return ans;
+    }
+}
+
+
+
+optimixed:
+
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+     int n=nums.length;
+     int[] result=new int[n-k+1];
+
+     Deque<Integer> deque =new LinkedList<>();
+
+     for(int i=0;i<n;i++){
+       while(!deque.isEmpty() && deque.peek()<=i-k){
+        deque.pollFirst();
+       }
+     while(!deque.isEmpty() && nums[deque.peekLast()]<nums[i]){
+        deque.pollLast();
+     }
+        deque.addLast(i);
+       if(i>=k-1){
+        result[i-k+1]=nums[deque.peekFirst()];
+       }
+     }
+     return result;
+    }
+}
+
+
+
+
+
+detailed explanation:
+
+
+/*
+LeetCode 239 - Sliding Window Maximum
+
+Problem:
+Find the maximum element in every window of size k.
+
+Example:
+nums = [1, 3, -1, -3, 5, 3, 6, 7]
+k = 3
+
+Output = [3, 3, 5, 5, 6, 7]
+
+
+WHY DEQUE?
+
+In brute force, we check all k elements in every window.
+This repeats comparisons.
+
+Deque helps us remember only useful elements
+that can become the maximum.
+
+DEQUE:
+Deque means Double-Ended Queue.
+
+We can insert and remove elements from both ends.
+
+In this problem:
+- We use LinkedList to create a Deque.
+- We store INDEXES, not array values.
+- Front contains the index of the maximum element.
+- Values are maintained in decreasing order
+  from front to rear.
+
+
+HOW THE LOGIC WORKS:
+
+1. Remove expired indexes from the FRONT.
+   These indexes are outside the current window.
+
+2. Remove smaller elements from the REAR.
+   A newer bigger element makes smaller elements useless.
+   They cannot become the maximum while the newer
+   bigger element is still in the window.
+
+3. Add the current index at the REAR.
+
+4. When the first window is complete,
+   get the maximum using:
+   nums[deque.peekFirst()]
+
+
+IMPORTANT:
+- peekFirst()  -> Read front index.
+- peekLast()   -> Read rear index.
+- pollFirst()  -> Remove front index.
+- pollLast()   -> Remove rear index.
+- addLast(i)   -> Insert current index at rear.
+
+
+JAVA CODE:
+*/
+
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+
+        int n = nums.length;
+
+        // Total number of windows
+        int[] result = new int[n - k + 1];
+
+        // Deque stores indexes, not values
+        Deque<Integer> deque = new LinkedList<>();
+
+        for (int i = 0; i < n; i++) {
+
+            // 1. Remove indexes outside the current window
+            while (!deque.isEmpty() &&
+                   deque.peekFirst() <= i - k) {
+                deque.pollFirst();
+            }
+
+            // 2. Remove smaller elements from the rear
+            while (!deque.isEmpty() &&
+                   nums[deque.peekLast()] < nums[i]) {
+                deque.pollLast();
+            }
+
+            // 3. Add current index
+            deque.addLast(i);
+
+            // 4. Store maximum when window is ready
+            if (i >= k - 1) {
+                result[i - k + 1] =
+                    nums[deque.peekFirst()];
+            }
+        }
+
+        return result;
+    }
+}
+
+
+/*
+DRY RUN:
+
+nums = [1, 3, -1, -3, 5, 3, 6, 7]
+k = 3
+
+Window             Maximum
+[1, 3, -1]             3
+[3, -1, -3]            3
+[-1, -3, 5]            5
+[-3, 5, 3]             5
+[5, 3, 6]              6
+[3, 6, 7]              7
+
+Output = [3, 3, 5, 5, 6, 7]
+
+
+TIME COMPLEXITY: O(n)
+Each index is added once and removed at most once.
+
+SPACE COMPLEXITY: O(k)
+Deque stores at most k indexes (excluding result array).
+
+
+KEY POINT TO REMEMBER:
+
+Remove expired indexes from FRONT.
+Remove smaller elements from REAR.
+Add the current index at REAR.
+FRONT always gives the maximum.
+*/
