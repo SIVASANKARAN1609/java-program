@@ -1,0 +1,66 @@
+class Solution {
+    public int[] nextGreaterElements(int[] nums) {
+        int n=nums.length;
+        int[] ans=new int[n];
+        Arrays.fill(ans,-1);
+        Stack<Integer> stack=new Stack<>();
+        for(int i=2*n-1;i>=0;i--){
+            int num=nums[i%n];
+            while(!stack.isEmpty() && stack.peek()<=num){
+                stack.pop();
+            }
+            if(i<n && !stack.isEmpty()){
+                ans[i]=stack.peek();
+            }
+            stack.push(num);
+        }
+        return ans;
+    }
+}
+
+
+## Next Greater Element II – LeetCode 503
+
+### Approach: Monotonic Stack + Circular Array
+
+**1. Initialize**
+- `n = nums.length` stores the array length.
+- Create an answer array and fill it with `-1`.
+- Use a stack to maintain potential next greater elements.
+
+**2. Why `2 * n`?**
+- The array is circular, so after reaching the last element, we can continue from the beginning.
+- We simulate two traversals of the array without creating another array.
+
+**3. Why `i % n`?**
+- It converts the virtual index into a valid original array index.
+- Example: If `n = 3` and `i = 4`, then `4 % 3 = 1`.
+
+**4. Why traverse backwards?**
+- We use a stack to find the next greater element on the right.
+- Traversing backwards allows us to maintain useful elements in the stack.
+
+**5. Remove smaller or equal elements**
+- If `stack.peek() <= num`, pop the element.
+- These elements cannot be the next greater element for the current number.
+
+**6. Find the answer**
+- If `i < n` and the stack is not empty, the stack's top element is the next greater element.
+- Store it in `ans[i]`.
+
+**7. Push the current element**
+- Push the current number into the stack for the next iteration.
+
+### Important Code Conditions
+
+| Code | Purpose |
+|---|---|
+| `2 * n` | Simulates circular traversal |
+| `i % n` | Accesses the original array index |
+| `i < n` | Stores answers only for original positions |
+| `stack.peek() <= num` | Removes elements that cannot be the next greater element |
+| `stack.push(num)` | Maintains potential next greater elements |
+
+### Complexity Analysis
+- **Time Complexity:** O(n) – Each element is pushed and popped at most once during the traversal.
+- **Space Complexity:** O(n) – Stack and answer array require linear space.
